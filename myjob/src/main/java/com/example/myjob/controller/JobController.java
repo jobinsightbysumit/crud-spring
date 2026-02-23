@@ -1,0 +1,78 @@
+package com.example.myjob.controller;
+
+import com.example.myjob.entity.Job;
+import com.example.myjob.service.JobService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/jobs")
+public class JobController {
+
+    private final JobService jobService;
+
+    public JobController(JobService jobService) {
+        this.jobService = jobService;
+    }
+
+    // CREATE
+    @PostMapping
+    public ResponseEntity<Job> createJob(@RequestBody Job job) {
+        return ResponseEntity.ok(jobService.createJob(job));
+    }
+
+    // READ ALL
+    @GetMapping
+    public ResponseEntity<List<Job>> getAllJobs() {
+        return ResponseEntity.ok(jobService.getAllJobs());
+    }
+
+    // READ BY ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Job> getJobById(@PathVariable Long id) {
+        return ResponseEntity.ok(jobService.getJobById(id));
+    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public ResponseEntity<Job> updateJob(
+            @PathVariable Long id,
+            @RequestBody Job job) {
+        return ResponseEntity.ok(jobService.updateJob(id, job));
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteJob(@PathVariable Long id) {
+        jobService.deleteJob(id);
+        return ResponseEntity.ok("Job deleted successfully");
+    }
+    @PatchMapping("/{id}")
+    public ResponseEntity<Job> patchJob(
+            @PathVariable Long id,
+            @RequestBody Job job) {
+
+        Job existingJob = jobService.getJobById(id);
+
+        if (job.getCompanyName() != null) {
+            existingJob.setCompanyName(job.getCompanyName());
+        }
+        if (job.getJobRole() != null) {
+            existingJob.setJobRole(job.getJobRole());
+        }
+        if (job.getLocation() != null) {
+            existingJob.setLocation(job.getLocation());
+        }
+        if (job.getStatus() != null) {
+            existingJob.setStatus(job.getStatus());
+        }
+        if (job.getAppliedDate() != null) {
+            existingJob.setAppliedDate(job.getAppliedDate());
+        }
+
+        return ResponseEntity.ok(
+                jobService.updateJob(id, existingJob)
+        );
+    }
+}
